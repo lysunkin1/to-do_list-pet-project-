@@ -20,6 +20,7 @@ class TasksWithUserResponse(UserResponse):
 
 class TaskCreate(BaseModel):
     message:str=Field(min_length=1)
+    user_id:int
 
 class TaskUpdate(BaseModel):
     message:str|None=Field(default=None,min_length=1)
