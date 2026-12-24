@@ -12,6 +12,7 @@ class UserUpdate(BaseModel):
     username:str|None=Field(default=None,min_length=1)
 
 class TaskInUser(BaseModel):
+    id:int
     message:str
     model_config = ConfigDict(from_attributes=True)
 
