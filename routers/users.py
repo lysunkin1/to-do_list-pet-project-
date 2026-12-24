@@ -6,6 +6,8 @@ from sqlalchemy.exc import IntegrityError
 from database import get_db
 from models import User
 from schemas import UserCreate,UserUpdate,UserResponse,TasksWithUserResponse
+from dependencies import get_current_user
+from security import hash_password
 
 router=APIRouter(
     prefix="/users",
@@ -33,10 +35,27 @@ def get_pagination(skip:int=Query(default=0,ge=0),limit:int=Query(default=10,ge=
 
 @router.post("/",response_model=UserResponse)
 def create_user(user:UserCreate,db:Session=Depends(get_db)):
-    new_user=User(username=user.username)
+    existing_user = db.scalar(select(User).where(User.username == user.username))
+
+    if existing_user is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="username already exist"
+        )
+
+    new_user=User(username=user.username,hashed_password=hash_password(user.password))
 
     db.add(new_user)
-    db.commit()
+
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="username already exist"
+        )
+
     db.refresh(new_user)
 
     return new_user
@@ -47,13 +66,23 @@ def get_users(pagination:dict=Depends(get_pagination),db:Session=Depends(get_db)
 
     return users
 
+@router.get("/me",response_model=TasksWithUserResponse)
+def get_me(current_user:User=Depends(get_current_user)):
+    return current_user
+
 @router.get("/{user_id}",response_model=TasksWithUserResponse)
 def get_user(user:User=Depends(get_user_with_task_or_404)):
     return user
 
 @router.patch("/{user_id}",response_model=UserResponse)
-def update_user(user_upd:UserUpdate,user:User=Depends(get_user_or_404),db:Session=Depends(get_db)):
-    changes=user_upd.model_dump(exclude_unset=True,exclude_none=True)
+def update_user(user_upd:UserUpdate,user:User=Depends(get_user_or_404),current_user:User=Depends(get_current_user),db:Session=Depends(get_db)):
+    if user.id!=current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="you can not update another user`s profile"
+        )
+
+    changes = user_upd.model_dump(exclude_none=True, exclude_unset=True)
 
     if "username" in changes:
         existing_user=db.scalar(select(User).where(User.username==changes["username"],User.id!=user.id))
@@ -81,9 +110,13 @@ def update_user(user_upd:UserUpdate,user:User=Depends(get_user_or_404),db:Sessio
     return user
 
 @router.delete("/{user_id}")
-def delete_user(user:User=Depends(get_user_or_404),db:Session=Depends(get_db)):
+def delete_user(user:User=Depends(get_user_or_404),current_user:User=Depends(get_current_user),db:Session=Depends(get_db)):
+    if user.id!=current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="you cannot delete another user`s profile"
+        )
     db.delete(user)
-
     db.commit()
 
     return {
