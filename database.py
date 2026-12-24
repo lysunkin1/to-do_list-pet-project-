@@ -6,7 +6,7 @@ from sqlalchemy.orm import declarative_base,sessionmaker
 
 load_dotenv()
 
-DB_URL = os.getenv("DATABASE_URL")
+DB_URL = os.getenv("DB_URL")
 
 if not DB_URL:
     raise RuntimeError("DATABASE_URL is not set")
