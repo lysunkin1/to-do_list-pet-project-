@@ -1,6 +1,9 @@
 import time
 from fastapi import FastAPI,Request
 from fastapi.middleware.cors import CORSMiddleware
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+
 
 from routers.users import router as users_router
 from routers.tasks import router as tasks_router
@@ -32,3 +35,4 @@ app.include_router(users_router)
 app.include_router(tasks_router)
 app.include_router(auth_router)
 
+app.mount("/",StaticFiles(directory=Path(__file__).parent/"frontend",html=True),name="frontend")
