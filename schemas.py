@@ -1,7 +1,12 @@
 from pydantic import BaseModel,ConfigDict,Field
 
+class UserLogin(BaseModel):
+    username:str=Field(min_length=1)
+    password:str=Field(min_length=8)
+
 class UserCreate(BaseModel):
     username:str=Field(min_length=1)
+    password:str=Field(min_length=8)
 
 class UserUpdate(BaseModel):
     username:str|None=Field(default=None,min_length=1)
