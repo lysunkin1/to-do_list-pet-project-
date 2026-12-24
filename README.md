@@ -1,4 +1,4 @@
-# Olive — To-Do List
+# Olive - Task
 
 A web app for personal tasks: a FastAPI backend with a lightweight vanilla JavaScript interface.
 
