@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OLIVE TASKS</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="auth" class="card auth" hidden>
+  <h1>Olive Tasks</h1>
+  <p>Спокойное место для ваших дел.</p>
+  <form id="authForm">
+    <input name="username" placeholder="Имя пользователя" autocomplete="username" required>
+    <input name="password" type="password" placeholder="Пароль (от 8 символов)" minlength="8" autocomplete="current-password" required>
+    <button class="btn">Войти</button>
+  </form>
+  <button id="switch" class="link">Создать аккаунт</button>
+</main>
+<main id="app" class="card app" hidden>
+  <aside>
+    <b class="logo">Olive</b>
+    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/><circle id="bar" cx="60" cy="60" r="52" pathLength="100"/></svg><strong id="percent"></strong></div>
+    <p id="stats"></p>
+    <span id="who"></span>
+    <button id="logout" class="link">Выйти</button>
+  </aside>
+  <section>
+    <h2 id="date"></h2>
+    <form id="addForm"><input name="message" placeholder="Что нужно сделать?" required><button class="btn">Добавить</button></form>
+    <ul id="list"></ul>
+    <p id="empty">Пока пусто. Напишите первую задачу выше.</p>
+  </section>
+</main>
+<div id="toast" role="status"></div>
+<script src="app.js"></script>
+</body>
+</html>
