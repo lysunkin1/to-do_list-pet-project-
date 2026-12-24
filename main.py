@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from routers.users import router as users_router
 from routers.tasks import router as tasks_router
+from routers.auth import router as auth_router
 
 app=FastAPI()
 
@@ -29,4 +30,5 @@ async def my_middleware(request:Request,call_next):
 
 app.include_router(users_router)
 app.include_router(tasks_router)
+app.include_router(auth_router)
 
