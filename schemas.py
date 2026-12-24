@@ -37,7 +37,7 @@ class UserInTask(BaseModel):
 
 class TaskResponse(BaseModel):
     id:int
-    message:int
+    message:str
     model_config = ConfigDict(from_attributes=True)
 
 class UserWithTaskResponse(TaskResponse):
